@@ -1,0 +1,8 @@
+= Changelog
+
+== 0.1.0 (2026-12-29)
+
+* Initial release: standalone WMF/EMF/EMF+ conformance lens extracted from
+  eikogram-emf. Ships the strict and tolerant profiles, the rule registry
+  and requirement manifest, and renders the findings as lens_core
+  diagnostics v1 (+Eikogram::EmfConform.validate+).

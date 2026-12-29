@@ -1,0 +1,60 @@
+= Eikogram::EmfConform
+
+The standalone conformance lens for WMF, EMF and EMF+: it checks a metafile
+against the Microsoft protocol specifications and renders the findings as
+https://github.com/claricle/lens_core[lens_core] diagnostics v1.
+
+The lens is a read-only view over the typed metafile model of the
+https://github.com/eikogram/eikogram-emf-ruby[eikogram-emf] gem: rules read
+only the public model API (records, wire fields, +Metafile#errors+,
++Metafile#emf_plus_stream+) and never touch a backend-specific class.
+
+== Installation
+
+[source,sh]
+----
+gem install eikogram-emf-conform
+----
+
+== Usage
+
+[source,ruby]
+----
+require "eikogram/emf_conform"
+
+report = Eikogram::EmfConform.validate("drawing.emf", profile: :strict)
+
+report.valid                        # => true
+report.diagnostics.first.kind       # => "record_type"
+Eikogram::EmfConform::LensReport    # the LensCore diagnostics-v1 adapter
+----
+
+The input is a file path, raw bytes, or a parsed
++Eikogram::Emf::Model::Metafile+. +profile:+ is +:strict+ (spec-conformant
+only) or +:tolerant+ (a rule that carries a tolerance reason is downgraded to
+a warning). +timestamp:+ is caller-supplied and never defaulted.
+
++Eikogram::EmfConform.check(input, profile:, registry:, now:)+ returns the
+internal +Report+ (the svg_conform report shape) for callers that work with
+the rule registry and manifest directly.
+
+== Rules and manifest
+
+The rules live under +lib/eikogram/emf_conform/rules/+ and register into
++Registry+ on load. The requirement manifest under
++lib/eikogram/emf_conform/manifest/+ lists every rule id with its format,
+record types, specification citation and status (+implemented+,
++blocked:model+, +not_checkable+, +deferred+).
+
+Each diagnostic carries the rule id as its +requirement_id+ (for example
++emf.restoredc.saved_dc+ or +wmf.header.size+), a binary location with the
+file byte offset, record index and record type where known, and a citation to
+the MS-EMF, MS-EMFPLUS or MS-WMF specification.
+
+== Development
+
+[source,sh]
+----
+bundle install
+bundle exec rake     # rspec + rubocop
+----
